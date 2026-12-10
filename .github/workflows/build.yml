@@ -1,0 +1,52 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack SwiftUI project
+        run: unzip WhisperWall-SwiftUI.zip -d .
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild -project WhisperWall/WhisperWall.xcodeproj -scheme WhisperWall -configuration Release -sdk iphoneos -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
+      - name: Package IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/WhisperWall.app build/Payload/
+          cd build
+          /usr/bin/zip -qry WhisperWall-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WhisperWall-unsigned-ipa
+          path: build/WhisperWall-unsigned.ipa
+          if-no-files-found: error
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
